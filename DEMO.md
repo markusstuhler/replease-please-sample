@@ -1,4 +1,4 @@
-# From feature commit to GitHub release (15 minutes)
+# From first release to first breaking change (about 20 minutes)
 
 ## Before the meeting
 
@@ -90,8 +90,51 @@ python hello.py --version     # 1.0.0
 python hello.py --name Team   # Hello, Team!
 ```
 
-**Wrap up:** “The feature commit proposed a release. Merging the release PR
-approved it. The tag, changelog, and CLI version now point to the same release.”
+## 5. Introduce a breaking change: v1.0.0 to v2.0.0 (5 minutes)
+
+Start from the updated `main` in step 4. **Ask:** “What happens to scripts that
+call `hello.py --name Team` if we make the name a positional argument instead?”
+
+```powershell
+git switch -c demo/positional-name
+```
+
+In [hello.py](./hello.py), replace `parser.add_argument("--name", default="World")`
+with `parser.add_argument("name", nargs="?", default="World")`. Leave the version
+files alone. Try both interfaces before committing:
+
+```powershell
+python hello.py              # Hello, World! (still works)
+python hello.py Team         # Hello, Team! (new syntax)
+python hello.py --name Team  # Expected error: unrecognized arguments: --name
+$LASTEXITCODE                # 2: the v1 invocation no longer works
+```
+
+```powershell
+git add hello.py
+git commit -m "feat!: accept the name as a positional argument" -m "BREAKING CHANGE: Use 'hello.py Team' instead of 'hello.py --name Team'."
+git push -u origin demo/positional-name
+```
+
+Open a PR against `main`. When you **Squash and merge**, keep the `feat!:` title
+and the `BREAKING CHANGE:` paragraph in the squash commit. Open the next
+**release PR**: check that it proposes **2.0.0**, not `1.1.0`, and find the
+migration instruction in the changelog. **Pause here before publishing.**
+
+Merge the release PR, wait for the workflow, and open `v2.0.0` under **Releases**.
+The earlier `v1.0.0` is still available. Verify the new release locally:
+
+```powershell
+git switch main
+git pull --ff-only
+git fetch --tags
+git tag --points-at HEAD     # v2.0.0 immediately after the release merge
+python hello.py --version    # 2.0.0
+python hello.py Team         # Hello, Team!
+```
+
+**Wrap up:** “The old command stopped working. We told Release Please that in
+the commit, and it proposed a major version with instructions for users.”
 
 ## If the demo stalls
 
