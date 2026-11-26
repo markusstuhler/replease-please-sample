@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Hello-World-Demo")
+    parser = argparse.ArgumentParser(description="Print a Hello World greeting.")
     version = Path(__file__).with_name("version.txt").read_text().strip()
     parser.add_argument("--version", action="version", version=version)
     parser.parse_args()
